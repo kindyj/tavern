@@ -18,13 +18,13 @@ npm run demo        # a scripted DM, no AI and no key: for trying the interface
 To play with the real DM:
 
 ```bash
-cp .env.example .env    # then put ANTHROPIC_API_KEY in .env
+powershell -File scripts\set-key.ps1   # asks for your Anthropic key (hidden) and writes it to .env
 npm start
 ```
 
 Open http://localhost:8787. The server also prints the address other devices on your network can use.
 
-Use a key made for this project, with a monthly spend limit set in the Claude Console. `.env` is ignored by git.
+Use a key made for this project, with a monthly spend limit set in the Claude Console. `.env` is ignored by git. On other systems, copy `.env.example` to `.env` and fill in `ANTHROPIC_API_KEY`; the other settings there (port, spending caps) are optional.
 
 ```bash
 npm test            # rules, engine, and whole adventures played against the scripted DM
