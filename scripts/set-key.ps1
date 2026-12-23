@@ -1,7 +1,7 @@
 # Puts your Anthropic API key in .env without showing it on screen, in shell
 # history or on a command line. Run it in your own terminal:
 #
-#   powershell -File scripts\set-key.ps1
+#   powershell -ExecutionPolicy Bypass -File scripts\set-key.ps1
 #
 # It asks for the key (typing is hidden; paste works), then writes
 # ANTHROPIC_API_KEY to .env at the project root, keeping any other settings

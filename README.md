@@ -18,7 +18,7 @@ npm run demo        # a scripted DM, no AI and no key: for trying the interface
 To play with the real DM:
 
 ```bash
-powershell -File scripts\set-key.ps1   # asks for your Anthropic key (hidden) and writes it to .env
+powershell -ExecutionPolicy Bypass -File scripts\set-key.ps1   # asks for your Anthropic key (hidden) and writes it to .env
 npm start
 ```
 

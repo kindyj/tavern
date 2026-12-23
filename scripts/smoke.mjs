@@ -4,6 +4,7 @@
 //
 //   node scripts/smoke.mjs            12 turns as a Fighter
 //   node scripts/smoke.mjs 20 wizard  20 turns as a Wizard
+//   node scripts/smoke.mjs 12 fighter standard "goblins raiding a mill"   tone and theme
 //
 // Needs ANTHROPIC_API_KEY in .env. Nothing is saved: the database is in memory.
 
@@ -17,6 +18,8 @@ import { CLIENT } from '../server/net/protocol.js';
 
 const turns = Number(process.argv[2] ?? 12);
 const classId = process.argv[3] ?? 'fighter';
+const tone = process.argv[4] ?? 'family';
+const theme = process.argv[5] ?? 'a lighthouse whose lamp has gone out';
 const config = loadConfig();
 if (!process.env.ANTHROPIC_API_KEY) {
   console.error('ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add a key.');
@@ -29,7 +32,7 @@ const manager = new RoomManager({
   dice: createDice(),
   prices: config.prices,
 });
-const room = manager.create({ theme: 'a lighthouse whose lamp has gone out', tone: 'family' });
+const room = manager.create({ theme, tone });
 const { playerId } = room.join({ name: 'Brakka', classId, description: 'a cheerful former ferry hand' });
 
 let printed = 0;
