@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#14110f">
+<style>html{background:#14110f}</style>
+<script src="/js/theme.js"></script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+<title>Tavern</title>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>Tavern</h1>
+    <p class="muted">An AI dungeon master for a small table. Describe an adventure, pick a character, and play. Friends can join with a link.</p>
+  </header>
+  <form id="create" class="card" autocomplete="off">
+    <div class="field">
+      <label for="theme">What kind of adventure? (leave empty to be surprised)</label>
+      <input type="text" id="theme" name="theme" maxlength="200" placeholder="a haunted lighthouse, a heist at the midsummer fair…">
+    </div>
+    <div class="field">
+      <label>Tone</label>
+      <div class="tones" role="radiogroup" aria-label="Tone">
+        <label class="choice"><input type="radio" name="tone" value="family" checked><b>Family</b><small>Light peril, no gore, nobody dies. Good with children at the table.</small></label>
+        <label class="choice"><input type="radio" name="tone" value="standard"><b>Standard</b><small>Fantasy adventure with real stakes. Characters can die.</small></label>
+      </div>
+    </div>
+    <div id="character"></div>
+    <button type="submit" class="primary">Open the table</button>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+  <p class="fineprint">5E compatible. <a href="/about">About and licence</a> · <button type="button" class="quiet" data-theme-toggle>Light / dark</button></p>
+</main>
+<script type="module" src="/js/home.js"></script>
+</body>
+</html>

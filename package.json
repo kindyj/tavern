@@ -1,0 +1,23 @@
+{
+  "name": "tavern",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An AI dungeon master for small tables. 5E compatible. Working title.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "node server/index.js --fake",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "express": "^5.3.0",
+    "ws": "^8.23.4"
+  }
+}

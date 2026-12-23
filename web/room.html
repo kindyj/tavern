@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#14110f">
+<style>html{background:#14110f}</style>
+<script src="/js/theme.js"></script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+<title>Tavern</title>
+</head>
+<body>
+<!-- Shown when this browser has no seat at the table yet. -->
+<main id="join" class="page" hidden>
+  <header><h1 id="join-title">Join the table</h1><p id="join-info" class="muted"></p></header>
+  <form id="join-form" class="card" autocomplete="off" hidden>
+    <div id="character"></div>
+    <button type="submit" class="primary">Sit down</button>
+    <p id="join-error" class="error" role="alert"></p>
+  </form>
+  <p class="fineprint"><a href="/">Open a table of your own</a></p>
+</main>
+
+<div id="table" class="table" hidden>
+  <header class="topbar">
+    <h1 id="title">Tavern</h1>
+    <span id="scene" class="scene"></span>
+    <button type="button" class="quiet" data-theme-toggle title="Switch between dark and light">◐</button>
+  </header>
+
+  <div class="middle">
+    <section id="log" class="log" aria-live="polite">
+      <div id="lobby" class="lobby" hidden>
+        <div class="card">
+          <h2>Waiting at the table</h2>
+          <ul id="seats" class="seats"></ul>
+          <label for="share-link">Invite up to three friends with this link</label>
+          <div class="share"><input type="text" id="share-link" readonly><button type="button" id="copy-link">Copy</button></div>
+        </div>
+        <div class="card">
+          <p id="lobby-theme" class="muted"></p>
+          <button type="button" id="start" class="primary" hidden>Start the adventure</button>
+          <p id="lobby-wait" class="muted" hidden>The host starts the game when everyone is here.</p>
+        </div>
+      </div>
+      <div id="log-inner" class="log-inner"></div>
+    </section>
+    <aside id="side" class="side collapsed">
+      <button type="button" id="side-toggle" class="quiet side-toggle">Party ▾</button>
+      <div id="panel"></div>
+    </aside>
+  </div>
+
+  <footer class="composer">
+    <div class="composer-inner">
+      <div id="status" class="status" role="status"></div>
+      <div id="actions" class="actions"></div>
+      <form id="say" class="sayrow">
+        <textarea id="say-text" maxlength="1000" rows="1" aria-label="What does your character do?"></textarea>
+        <button type="submit" class="primary" id="say-send">Send</button>
+      </form>
+    </div>
+  </footer>
+</div>
+<script type="module" src="/js/room.js"></script>
+</body>
+</html>
