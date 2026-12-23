@@ -136,6 +136,9 @@ label { display: block; font-size: 0.85rem; color: var(--muted); margin: 0 0 0.3
 .bar i { display: block; height: 100%; background: var(--good); transition: width 0.4s; }
 .bar.low i { background: var(--bad); }
 .sheet .line { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; gap: 0.5rem; }
+.sheet .actions { font-size: 0.8rem; margin-top: 0.5rem; }
+.sheet .actions h3 { font: 600 0.72rem var(--sans); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0.5rem 0 0; }
+.sheet .actions li { margin-bottom: 0.2rem; }
 .sheet details { margin-top: 0.4rem; font-size: 0.8rem; }
 .sheet summary { cursor: pointer; color: var(--muted); }
 .sheet ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }

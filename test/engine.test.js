@@ -169,3 +169,19 @@ test('the public view hides enemy numbers and shows usage to the host only', () 
   assert.equal(guest.usage, null);
   assert.equal(JSON.stringify(guest).includes('"maxHp":68'), false);
 });
+
+test('the view gives each character its spells by name, cost and description', async () => {
+  const { publicView } = await import('../server/game/view.js');
+  const { createRoomState } = await import('../server/game/state.js');
+  const { Game } = await import('../server/game/engine.js');
+  const state = createRoomState({ roomId: 'v', theme: '', tone: 'standard' });
+  const game = new Game(state, { dice: { d: () => 10 }, emit() {} });
+  game.addPlayer({ name: 'Wiz', classId: 'wizard', description: '' });
+  const [wizard] = publicView(state, { playerId: 'p1' }).characters;
+  const missile = wizard.powers.find((p) => p.id === 'magic_missile');
+  assert.equal(missile.name, 'Magic Missile');
+  assert.equal(missile.cost, 'spell slot');
+  assert.match(missile.text, /darts/);
+  assert.equal(wizard.powers.find((p) => p.id === 'fire_bolt').cost, 'at will');
+  assert.deepEqual(state.characters.c1.powers.includes('magic_missile'), true, 'the saved state still holds ids');
+});

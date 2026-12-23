@@ -24,11 +24,21 @@ function sheet(c, view, openIds) {
   for (const [key, use] of Object.entries(c.uses)) {
     lines.push(el('div', { class: 'line' }, el('span', {}, title(key)), el('span', { class: 'pips' }, pips(use.max - use.used, use.max))));
   }
+  const attackLine = (a) => `${a.name}: +${a.toHit} to hit, ${a.dice}${a.damageBonus ? `+${a.damageBonus}` : ''} ${a.damageType}`;
+  const powerItem = (p) => el('li', {}, el('strong', {}, p.name), ` (${p.cost}) `, p.text);
+  // Your own card shows what you can do without opening anything.
+  const mine = c.playerId === view.you;
+  const actions = mine
+    ? el('div', { class: 'actions' },
+        el('h3', {}, 'Attacks'),
+        el('ul', {}, c.attacks.map((a) => el('li', {}, attackLine(a)))),
+        c.powers.length > 0 ? [el('h3', {}, 'Spells and abilities'), el('ul', {}, c.powers.map(powerItem))] : null)
+    : null;
   const details = el('details', { 'data-id': c.id, open: openIds.has(c.id) },
     el('summary', {}, 'Sheet'),
     el('div', { class: 'line' }, ...ABILITIES.map(([k, label]) => el('span', {}, `${label} ${mod(c.abilities[k])}`))),
     el('ul', {},
-      c.attacks.map((a) => el('li', {}, `${a.name}: +${a.toHit}, ${a.dice}${a.damageBonus ? `+${a.damageBonus}` : ''} ${a.damageType}`)),
+      mine ? null : [...c.attacks.map((a) => el('li', {}, attackLine(a))), ...c.powers.map(powerItem)],
       c.features.map((f) => el('li', {}, f)),
       el('li', {}, `Skills: ${c.skills.map(title).join(', ')}`),
       el('li', {}, `Carrying: ${c.inventory.map((i) => (i.qty > 1 ? `${i.name} × ${i.qty}` : i.name)).join(', ') || 'nothing'}`),
@@ -39,6 +49,7 @@ function sheet(c, view, openIds) {
       el('small', {}, c.className)),
     el('div', { class: `bar${c.hp / c.maxHp <= 0.34 ? ' low' : ''}` }, el('i', { style: `width:${Math.max(0, (c.hp / c.maxHp) * 100)}%` })),
     lines,
+    actions,
     details);
 }
 

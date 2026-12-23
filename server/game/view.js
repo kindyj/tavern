@@ -2,6 +2,21 @@
 // conversation never pass through here, and enemy Hit Points are reduced to a
 // word.
 
+import { POWERS } from '../rules/data/powers.js';
+
+// A sheet as a client shows it: spell and ability ids become what a player
+// needs to read (name, what it costs, what it does).
+function sheetView(character) {
+  return {
+    ...character,
+    powers: character.powers.map((id) => {
+      const power = POWERS[id];
+      const cost = power.cost === 'cantrip' ? 'at will' : power.cost === 'slot' ? 'spell slot' : 'limited use';
+      return { id, name: power.name, cost, text: power.text };
+    }),
+  };
+}
+
 export function publicView(state, { playerId = null, busy = false, canRetry = false, connected = new Set(), usage = null } = {}) {
   const order = state.combat
     ? state.combat.order
@@ -28,7 +43,7 @@ export function publicView(state, { playerId = null, busy = false, canRetry = fa
     players: Object.values(state.players).map((p) => ({
       id: p.id, name: p.name, characterId: p.characterId, connected: connected.has(p.id),
     })),
-    characters: Object.values(state.characters),
+    characters: Object.values(state.characters).map(sheetView),
     enemies: Object.values(state.monsters).filter((m) => !m.dead).map((m) => ({
       id: m.id, name: m.name, zone: m.zone, status: m.hp === m.maxHp ? 'unhurt' : m.hp / m.maxHp > 0.5 ? 'hurt' : 'bloodied',
     })),
