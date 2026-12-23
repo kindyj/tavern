@@ -8,7 +8,7 @@ const HELLO_TIMEOUT_MS = 10_000;
 const PING_INTERVAL_MS = 30_000;
 
 export function attachWebSocket(server, { manager, store }) {
-  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 8 * 1024 });
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
 
   wss.on('connection', (socket) => {
     let room = null;

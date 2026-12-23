@@ -93,6 +93,15 @@ export class Room {
         this.commit();
         return this.#enqueue(() => this.dm.run(this.hooks));
       }
+      case CLIENT.NOTES:
+        this.game.setNotes(playerId, message.text);
+        this.lastActive = Date.now();
+        this.store.save(this.id, this.state, this.dm.data, []);
+        // Only this player's own devices need to hear about it.
+        for (const client of this.clients) {
+          if (client.playerId === playerId) client.send({ type: SERVER.UPDATE, events: [], view: this.view(playerId) });
+        }
+        return Promise.resolve();
       case CLIENT.RETRY:
         if (!this.#canRetry()) throw new GameError('There is nothing to retry.');
         return this.#enqueue(() => this.dm.run(this.hooks));

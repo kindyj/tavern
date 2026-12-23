@@ -20,6 +20,7 @@ export const CLIENT = {
   SAY: 'say',             // { type, text }           what your character does
   ROLL: 'roll',           // { type, rollId }         press Roll on a roll addressed to you (the host may roll for anyone)
   SKIP_TURN: 'skip_turn', // { type }                 host only, in combat
+  NOTES: 'notes',         // { type, text }           replace your private notes (up to 4,000 characters)
   RETRY: 'retry',         // { type }                 ask the DM to carry on; allowed while view.canRetry is true
 };
 

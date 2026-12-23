@@ -284,3 +284,26 @@ test('what players write about their characters stays out of the system prompt',
   assert.equal(buildSystemPrompt(room.state, room.dm.data.outline), room.dm.data.system, 'the system prompt is the same on every build');
   assert.match(openingMessage(room.state), /written by the players/);
 });
+
+test('notes are private to their writer, survive a restart, and never reach the DM', async () => {
+  const { manager, store } = setup();
+  const { room, players: [a, b] } = await seat(manager(), ['fighter', 'cleric']);
+  const sent = [];
+  room.attach({ playerId: b, send: (m) => sent.push(m) });
+  sent.length = 0;
+  room.intent(a, { type: CLIENT.NOTES, text: 'The innkeeper is lying.\nCheck the cellar.\u0007' });
+  assert.equal(room.view(a).notes, 'The innkeeper is lying.\nCheck the cellar.', 'line breaks kept, control characters dropped');
+  assert.equal(room.view(b).notes, '');
+  assert.equal(JSON.stringify(room.view(b)).includes('innkeeper is lying'), false);
+  assert.equal(JSON.stringify(sent).includes('innkeeper is lying'), false, 'nothing about it is sent to the other player');
+  assert.equal(JSON.stringify(room.events).includes('innkeeper is lying'), false);
+  assert.equal(JSON.stringify(room.dm.data).includes('innkeeper is lying'), false);
+  room.intent(a, { type: CLIENT.SAY, text: 'I look around.' });
+  await room.idle();
+  assert.equal(JSON.stringify(room.dm.data.messages).includes('innkeeper is lying'), false);
+  assert.equal(manager().get(room.id).view(a).notes, 'The innkeeper is lying.\nCheck the cellar.');
+  room.intent(a, { type: CLIENT.NOTES, text: 'x'.repeat(5000) });
+  assert.equal(room.view(a).notes.length, 4000);
+  assert.throws(() => room.intent('nobody', { type: CLIENT.NOTES, text: 'hi' }), /not seated/);
+  assert.throws(() => room.intent(a, { type: CLIENT.NOTES, text: { evil: 1 } }), /must be text/);
+});

@@ -38,6 +38,7 @@ export function publicView(state, { playerId = null, busy = false, canRetry = fa
     title: state.title,
     hostId: state.hostId,
     you: playerId,
+    notes: state.players[playerId]?.notes ?? '', // yours alone; other players' notes are never sent
     busy,
     canRetry, // the DM owes a reply and is not writing one: offer a Retry button
     players: Object.values(state.players).map((p) => ({

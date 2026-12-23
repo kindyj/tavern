@@ -16,7 +16,7 @@ const ui = {
   table: $('table'), title: $('title'), scene: $('scene'),
   lobby: $('lobby'), seats: $('seats'), share: $('share-link'), copy: $('copy-link'),
   lobbyTheme: $('lobby-theme'), start: $('start'), lobbyWait: $('lobby-wait'),
-  panel: $('panel'), side: $('side'), sideToggle: $('side-toggle'),
+  panel: $('panel'), notes: $('notes'), notesStatus: $('notes-status'), side: $('side'), sideToggle: $('side-toggle'),
   status: $('status'), actions: $('actions'), say: $('say'), text: $('say-text'), send: $('say-send'),
 };
 const log = createLog($('log-inner'), $('log'));
@@ -146,6 +146,33 @@ function composerState() {
   return { status: actor ? 'Your turn. What do you do?' : '', canSay: true };
 }
 
+// Private notes. The text box is the source while you type; the server's copy
+// replaces it only when you have nothing unsaved (first load, another device).
+let notesDirty = false;
+let notesTimer = null;
+
+function saveNotes() {
+  clearTimeout(notesTimer);
+  notesTimer = null;
+  if (notesDirty && online) socket.send({ type: 'notes', text: ui.notes.value });
+}
+
+function renderNotes() {
+  if (view.notes === ui.notes.value) notesDirty = false;
+  else if (!notesDirty) ui.notes.value = view.notes;
+  else if (online && !notesTimer) notesTimer = setTimeout(saveNotes, 800); // e.g. typed while offline
+  ui.notesStatus.textContent = notesDirty ? (online ? 'Saving…' : 'Will save when reconnected.') : (ui.notes.value ? 'Saved. Only you can see these.' : '');
+}
+
+ui.notes.addEventListener('input', () => {
+  notesDirty = true;
+  clearTimeout(notesTimer);
+  notesTimer = setTimeout(saveNotes, 800);
+  ui.notesStatus.textContent = online ? 'Saving…' : 'Will save when reconnected.';
+});
+ui.notes.addEventListener('blur', saveNotes);
+addEventListener('pagehide', saveNotes);
+
 function render() {
   if (!view) return;
   document.title = `${view.title ?? 'Tavern'} · Tavern`;
@@ -164,6 +191,7 @@ function render() {
     ui.lobbyWait.hidden = view.you === view.hostId;
   }
   renderPanel(ui.panel, view);
+  renderNotes();
 
   const state = composerState();
   ui.status.textContent = notice || state.status;

@@ -20,6 +20,7 @@ const MAX_MONSTERS = 8;
 const MAX_NAME = 24;
 const MAX_DESCRIPTION = 160;
 export const MAX_MESSAGE = 1000;
+export const MAX_NOTES = 4000;
 const MODES = ['normal', 'advantage', 'disadvantage'];
 
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
@@ -99,6 +100,15 @@ export class Game {
         throw new GameError(`It is ${actor ? actor.name : 'someone else'}'s turn.`);
       }
     }
+  }
+
+  /** Replace a player's private notes. Allowed in every phase; nobody else sees them, the DM included. */
+  setNotes(playerId, text) {
+    const player = this.state.players[playerId];
+    if (!player) throw new GameError('You are not seated at this table.');
+    if (typeof text !== 'string') throw new GameError('Notes must be text.');
+    // Keep line breaks and tabs; drop other control characters.
+    player.notes = text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, MAX_NOTES);
   }
 
   say(playerId, text) {
