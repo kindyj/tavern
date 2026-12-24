@@ -111,10 +111,16 @@ export class Game {
     player.notes = text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, MAX_NOTES);
   }
 
+  /** The actions the DM last suggested, shown as buttons. They change nothing by themselves. */
+  setSuggestions(list) {
+    this.state.suggestions = list.map(String);
+  }
+
   say(playerId, text) {
     this.assertCanSpeak(playerId);
     const message = clean(text, MAX_MESSAGE);
     if (!message) throw new GameError('Say what your character does.');
+    this.state.suggestions = [];
     const character = this.#characterOf(playerId);
     this.emit('said', { playerId, name: character.name, text: message });
     return `${character.name} (${character.className}, id ${character.id}): ${message}`;

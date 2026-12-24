@@ -44,7 +44,9 @@ function decide(messages, state) {
   return results.length > 0 ? afterTools(messages, results, state) : afterPlayer(String(last.content), state);
 }
 
-const reply = (text, ...calls) => ({ text, calls });
+const CHOICES = '\n[choices]\n- I look and listen carefully.\n- I attack the nearest enemy.\n- I call out a greeting.';
+// Like the real DM, suggest actions whenever a reply stops to wait for the players.
+const reply = (text, ...calls) => ({ text: text && calls.length === 0 ? text + CHOICES : text, calls });
 const livingEnemies = (state) => Object.values(state.monsters).filter((m) => !m.dead);
 const actor = (state) => {
   const entry = state.combat.order[state.combat.turn];

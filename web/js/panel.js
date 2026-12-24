@@ -29,7 +29,7 @@ function sheet(c, view, openIds) {
   // Your own card shows what you can do without opening anything.
   const mine = c.playerId === view.you;
   const actions = mine
-    ? el('div', { class: 'actions' },
+    ? el('div', { class: 'abilities' },
         el('h3', {}, 'Attacks'),
         el('ul', {}, c.attacks.map((a) => el('li', {}, attackLine(a)))),
         c.powers.length > 0 ? [el('h3', {}, 'Spells and abilities'), el('ul', {}, c.powers.map(powerItem))] : null)

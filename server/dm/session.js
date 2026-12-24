@@ -19,6 +19,7 @@ import { TOOLS, executeTool, resumeTool } from './tools.js';
 import { buildOutlineRequest, normalizeOutline } from './outline.js';
 import { buildSystemPrompt } from './prompt.js';
 import { DmError } from './llm.js';
+import { splitChoices } from './choices.js';
 
 const MAX_STEPS = 30; // model calls in one run; a full round of combat needs about ten
 const MAX_SCHEMA_RETRIES = 2;
@@ -168,8 +169,12 @@ export class DmSession {
   // Keep the reply in the conversation and show its narration to the table.
   #accept(reply, { game }) {
     this.data.messages.push({ role: 'assistant', content: reply.content });
-    const text = reply.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n\n').trim();
-    if (text) game.emit('narration', { text });
+    const text = reply.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n\n');
+    const { narration, choices } = splitChoices(text);
+    if (narration) game.emit('narration', { text: narration });
+    // Suggestions count only when the DM has stopped to wait for the players.
+    const waiting = reply.stop_reason !== 'tool_use' || !reply.content.some((b) => b.type === 'tool_use');
+    game.setSuggestions(waiting ? choices : []);
   }
 
   #flushInbox() {

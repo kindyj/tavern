@@ -84,6 +84,7 @@ function sit(token) {
         log.scrollToEnd();
       } else if (message.type === 'update') {
         apply(message);
+        if (!view.busy) log.clearStream(); // a reply with no narration leaves nothing to replace it
       } else if (message.type === 'dm_delta') {
         log.stream(message.text);
       } else if (message.type === 'error') {
@@ -212,6 +213,16 @@ function render() {
   }
   if (state.retry) buttons.push(el('button', { type: 'button', onclick: () => socket.send({ type: 'retry' }) }, 'Retry'));
   if (state.skip) buttons.push(el('button', { type: 'button', onclick: () => socket.send({ type: 'skip_turn' }) }, 'Skip their turn'));
+  // The DM's suggested actions, when it is yours to act. Picking one says it;
+  // the last button is the open option.
+  const choices = state.canSay && buttons.length === 0 ? view.suggestions : [];
+  for (const choice of choices) {
+    buttons.push(el('button', { type: 'button', onclick: () => socket.send({ type: 'say', text: choice }) }, choice));
+  }
+  if (choices.length > 0) {
+    buttons.push(el('button', { type: 'button', class: 'other', onclick: () => ui.text.focus() }, 'Something else… (type anything below)'));
+  }
+  ui.actions.classList.toggle('choices', choices.length > 0);
   ui.actions.replaceChildren(...buttons);
 }
 

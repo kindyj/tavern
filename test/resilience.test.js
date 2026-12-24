@@ -307,3 +307,24 @@ test('notes are private to their writer, survive a restart, and never reach the 
   assert.throws(() => room.intent('nobody', { type: CLIENT.NOTES, text: 'hi' }), /not seated/);
   assert.throws(() => room.intent(a, { type: CLIENT.NOTES, text: { evil: 1 } }), /must be text/);
 });
+
+test('suggested actions are split from the narration, offered in the view, and cleared when someone acts', async () => {
+  const { splitChoices } = await import('../server/dm/choices.js');
+  assert.deepEqual(splitChoices('The door creaks.\n\n[choices]\n- I go in.\n- I go in.\n1. I knock first.\n\n- a\n- b\n- c'),
+    { narration: 'The door creaks.', choices: ['I go in.', 'I knock first.', 'a', 'b'] });
+  assert.deepEqual(splitChoices('No block here. [choices] mid-line is prose.'), { narration: 'No block here. [choices] mid-line is prose.', choices: [] });
+
+  const { manager } = setup();
+  const { room, players: [p1] } = await seat(manager());
+  assert.equal(room.view(p1).suggestions.length, 3);
+  assert.equal(room.events.some((e) => e.type === 'narration' && /\[choices\]|I call out a greeting/.test(e.data.text)), false, 'the block never shows as narration');
+  assert.ok(JSON.stringify(room.dm.data.messages).includes('[choices]'), 'the DM conversation keeps the reply exactly as written');
+
+  room.intent(p1, { type: CLIENT.SAY, text: room.view(p1).suggestions[0] });
+  assert.deepEqual(room.view(p1).suggestions, [], 'cleared as soon as someone acts');
+  await room.idle();
+  assert.equal(room.state.pendingRolls.length, 1);
+  assert.deepEqual(room.view(p1).suggestions, [], 'none while the DM is waiting on a roll, not on a choice');
+  await playOut(room, [p1]);
+  assert.deepEqual(room.view(p1).suggestions, [], 'none once the adventure is over');
+});

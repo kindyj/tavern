@@ -46,6 +46,7 @@ function show() {
     else if (['note', 'damage', 'heal', 'turn', 'combat', 'scene', 'ended', 'phase'].includes(e.type)) console.log(`   (${e.type}: ${JSON.stringify(d)})`);
   }
   printed = room.events.length;
+  if (room.state.suggestions?.length) console.log(`   choices: ${room.state.suggestions.join(' | ')}`);
 }
 
 // A player who pokes at everything: enough variety to reach checks and a fight.

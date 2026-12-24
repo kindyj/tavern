@@ -42,6 +42,7 @@ function note(text, extra = '') {
 
 export function createLog(container, scroller) {
   let streaming = null;
+  let streamed = ''; // everything received so far for the reply being written
   const nearBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160;
   const stick = (wasNear) => { if (wasNear) scroller.scrollTop = scroller.scrollHeight; };
 
@@ -64,16 +65,25 @@ export function createLog(container, scroller) {
     /** Show narration while the DM is still writing it. */
     stream(text) {
       const wasNear = nearBottom();
+      streamed += text;
+      // The suggested actions at the end of a reply become buttons, not prose:
+      // hide the block, and a last line that may be its marker arriving.
+      let visible = streamed;
+      const marker = visible.search(/^[ \t]*\[choices\]/im);
+      if (marker !== -1) visible = visible.slice(0, marker);
+      else if ('[choices]'.startsWith(visible.slice(visible.lastIndexOf('\n') + 1).trim().toLowerCase())) visible = visible.slice(0, visible.lastIndexOf('\n') + 1);
+      if (!visible.trim()) return;
       if (!streaming) {
         streaming = el('div', { class: 'narration streaming' });
         container.append(streaming);
       }
-      streaming.append(text);
+      streaming.textContent = visible.trimEnd();
       stick(wasNear);
     },
     clearStream() {
       streaming?.remove();
       streaming = null;
+      streamed = '';
     },
     scrollToEnd() {
       scroller.scrollTop = scroller.scrollHeight;
